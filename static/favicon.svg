@@ -1,0 +1,46 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#142b50"/>
+      <stop offset="100%" stop-color="#071326"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe8a3"/>
+      <stop offset="100%" stop-color="#d69b35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+
+  <!-- Outer zodiac wheel -->
+  <circle cx="32" cy="32" r="25" fill="none"
+          stroke="url(#gold)" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="20" fill="none"
+          stroke="#e7bd69" stroke-width="1" opacity=".8"/>
+
+  <!-- Twelve Rashi divisions -->
+  <g stroke="#e7bd69" stroke-width="1.5" opacity=".9">
+    <path d="M32 7 V12 M32 52 V57"/>
+    <path d="M7 32 H12 M52 32 H57"/>
+    <path d="M14.3 14.3 L17.8 17.8 M46.2 46.2 L49.7 49.7"/>
+    <path d="M49.7 14.3 L46.2 17.8 M17.8 46.2 L14.3 49.7"/>
+    <path d="M22.4 8.4 L24 13.2 M40 50.8 L41.6 55.6"/>
+    <path d="M55.6 22.4 L50.8 24 M13.2 40 L8.4 41.6"/>
+  </g>
+
+  <!-- Central celestial symbol -->
+  <circle cx="32" cy="32" r="11" fill="#102344"
+          stroke="url(#gold)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="6" fill="url(#gold)"/>
+  <circle cx="32" cy="32" r="3" fill="#102344"/>
+
+  <!-- Four small stars -->
+  <g fill="#fff0c2">
+    <path d="M32 17 L33.3 20 L32 23 L30.7 20 Z"/>
+    <path d="M32 41 L33.3 44 L32 47 L30.7 44 Z"/>
+    <path d="M17 32 L20 30.7 L23 32 L20 33.3 Z"/>
+    <path d="M41 32 L44 30.7 L47 32 L44 33.3 Z"/>
+  </g>
+</svg>

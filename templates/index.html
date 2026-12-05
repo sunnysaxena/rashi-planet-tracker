@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f20">
+  <title>Rashi Planet Tracker · Cosmic Vedic Observatory</title>
+  <link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="cosmos-glow glow-one"></div><div class="cosmos-glow glow-two"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-mark"><span>✦</span><i>☼</i></div>
+      <div class="brand-copy">
+        <div class="eyebrow">VEDIC ASTROLOGY · LAHIRI / CHITRAPAKSHA</div>
+        <h1>Rashi <em>Planet</em> Tracker</h1>
+        <p class="subtitle">Your live window into the sidereal cosmos</p>
+      </div>
+      <div class="header-actions">
+        <div class="theme-switch" role="group" aria-label="Appearance theme">
+          <button type="button" id="sunThemeBtn" class="theme-choice">☀ Sun</button>
+          <button type="button" id="moonThemeBtn" class="theme-choice active">☾ Moon</button>
+        </div>
+        <div class="live-pill" id="ephemerisStatus" role="status" aria-live="polite"><span></span><div><b>CHECKING EPHEMERIS</b><small>Swiss Ephemeris</small></div></div>
+      </div>
+    </header>
+
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <div class="eyebrow">COSMIC OBSERVATORY</div>
+        <h2>Explore the rhythm<br>of the <em>nine Grahas.</em></h2>
+        <p>Track planetary positions across the twelve Rashis with Vedic sidereal calculations and a visual zodiac map.</p>
+        <div class="hero-tags"><span>✧ Lahiri Ayanamsa</span><span>✧ 9 Navagraha</span><span>✧ 12 Rashis</span></div>
+      </div>
+      <div class="hero-art" id="cosmicIllustration" role="button" tabindex="0" aria-label="Pause cosmic animation" aria-pressed="false" title="Click to pause or resume cosmic animation">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="hero-sun">☼</div>
+        <div class="orbit-track track-one"><span class="orbit-planet p-one"></span></div>
+        <div class="orbit-track track-two"><span class="orbit-planet p-two"></span></div>
+        <div class="orbit-track track-three"><span class="orbit-planet p-three"></span></div>
+        <div class="orbit-planet saturn-mini"><i></i></div>
+        <span class="hero-star star-a">✦</span><span class="hero-star star-b">·</span><span class="hero-star star-c">✧</span>
+      </div>
+    </section>
+
+    <section class="control-panel panel">
+      <div class="section-heading">
+        <div><div class="eyebrow">TIME & LOCATION</div><h2>Set your observation time</h2></div>
+        <button id="nowBtn" class="button secondary">◎ Use current time</button>
+      </div>
+      <div class="controls">
+        <label>Date & time<input type="datetime-local" id="datetime"></label>
+        <label>Time zone<select id="timezone">
+          <option value="Asia/Kolkata" selected>India · Asia/Kolkata</option>
+          <option value="UTC">UTC</option><option value="Asia/Dubai">Asia/Dubai</option>
+          <option value="Europe/London">Europe/London</option><option value="America/New_York">America/New_York</option>
+        </select></label>
+        <button id="calculateBtn" class="button primary">Calculate positions <span>↗</span></button>
+      </div>
+      <div id="status" class="status"><span class="status-dot"></span> Connecting to the observatory…</div>
+    </section>
+
+    <section class="summary-row">
+      <div class="summary-card"><span class="summary-icon">☷</span><div><small>CALCULATION SYSTEM</small><strong>Vedic · Sidereal</strong></div></div>
+      <div class="summary-card"><span class="summary-icon gold">✧</span><div><small>AYANAMSA</small><strong>Lahiri</strong></div></div>
+      <div class="summary-card"><span class="summary-icon blue">☉</span><div><small>TRACKED BODIES</small><strong>9 Navagraha</strong></div></div>
+    </section>
+
+    <section class="planet-section">
+      <div class="section-heading"><div><div class="eyebrow">PLANETARY SNAPSHOT</div><h2>The nine Grahas</h2></div><span class="section-note">Selected date · Sidereal positions</span></div>
+      <div id="planetGrid" class="planet-grid"></div>
+    </section>
+
+    <section class="stay-section panel">
+      <div class="section-heading"><div><div class="eyebrow">RASHI RESIDENCE TRACKER</div><h2>How long will each planet stay?</h2></div><span class="section-note">Entry & next sign change</span></div>
+      <p class="panel-intro">Shows the time already spent in the current Rashi and the estimated time remaining until the next sign change, based on the selected date and time.</p>
+      <div id="stayGrid" class="stay-grid"><div class="empty">Calculating planetary stay durations…</div></div>
+    </section>
+
+    <section class="zodiac-layout">
+      <div class="wheel-panel panel">
+        <div class="section-heading"><div><div class="eyebrow">SIDEREAL ZODIAC</div><h2>Rashi constellation wheel</h2></div><span class="live-label">LIVE MAP</span></div>
+        <p class="panel-intro">A traditional 2D zodiac wheel with a subtle cosmic finish. Planet markers use their calculated sidereal longitudes; select any Rashi sector to inspect its planetary placements.</p>
+        <div class="wheel-wrap" id="wheelWrap"><svg id="zodiacWheel" viewBox="0 0 640 640" role="img" aria-label="Twelve-sign sidereal zodiac wheel"></svg></div>
+        <div class="wheel-rashi-info" id="wheelRashiInfo" aria-live="polite">Select any Rashi sector to see its planetary placements.</div>
+        <div class="wheel-legend"><span><i class="legend-planet"></i> Planet marker</span><span><i class="legend-sign"></i> Rashi boundary</span><span>0°–360° sidereal longitude</span></div>
+      </div>
+      <div class="rashi-panel panel">
+        <div class="section-heading"><div><div class="eyebrow">ZODIAC OVERVIEW</div><h2>12 Rashis</h2></div></div>
+        <p class="panel-intro">Current planetary placements in each sign.</p>
+        <div id="rashiGrid" class="rashi-grid"></div>
+      </div>
+    </section>
+
+
+    <section class="birth-section panel" id="birthChartSection">
+      <div class="section-heading"><div><div class="eyebrow">JANMA KUNDLI · PERSONAL CHART</div><h2>Birth chart & Chandra Kundli</h2></div><span class="section-note">Lahiri · Whole-sign houses</span></div>
+      <p class="panel-intro">Enter birth details once. The app remembers them in this browser so you can revisit your Janma Kundli, Moon-based chart and current-life insights.</p>
+      <div class="birth-form">
+        <label>Birth date & time<input type="datetime-local" id="birthDatetime" required></label>
+        <label>Birth time zone<input type="text" id="birthTimezone" value="Asia/Kolkata" placeholder="e.g. Asia/Kolkata" required></label>
+        <label>Birthplace<input type="text" id="birthPlace" placeholder="City, country (for your reference)"></label>
+        <label>Latitude<input type="number" id="birthLatitude" step="any" min="-90" max="90" placeholder="e.g. 30.925" required></label>
+        <label>Longitude<input type="number" id="birthLongitude" step="any" min="-180" max="180" placeholder="e.g. 74.613" required></label>
+        <button id="birthCalculateBtn" class="button primary">Calculate birth charts ↗</button>
+      </div>
+      <p class="birth-hint">Coordinates are required for an accurate Ascendant (Lagna). Birth details are stored only in this browser's local storage; they are sent to the local Flask app when you calculate.</p>
+      <div id="birthStatus" class="status">Enter your birth details to create your Kundli.</div>
+      <div id="birthSummary" class="birth-summary" hidden></div>
+      <div class="birth-results" id="birthResults" hidden>
+        <div class="kundli-card kundli-wide">
+          <div class="kundli-heading">NORTH INDIAN · RASHI CHART</div>
+          <div class="chart-tabs" role="tablist" aria-label="Birth and divisional chart type">
+            <button type="button" class="chart-tab active" data-birth-chart="birth">D1 · Janma</button>
+            <button type="button" class="chart-tab" data-birth-chart="moon">Chandra</button>
+            <button type="button" class="chart-tab" data-birth-chart="D9">D9 · Navamsa</button>
+            <button type="button" class="chart-tab" data-birth-chart="D10">D10 · Dashamsa</button>
+            <button type="button" class="chart-tab" data-birth-chart="D7">D7 · Saptamsa</button>
+            <button type="button" class="chart-tab" data-birth-chart="D12">D12 · Dwadashamsa</button>
+            <button type="button" class="chart-tab" data-birth-chart="D60">D60 · Shashtiamsa</button>
+          </div>
+          <div id="kundliChart" class="kundli-chart"></div>
+          <div class="kundli-caption" id="birthChartCaption">Whole-sign houses counted from Lagna</div>
+          <p class="birth-hint" id="vargaPurpose" aria-live="polite">D1 · Birth Rashi chart.</p>
+          <p class="birth-hint" id="d60Warning" hidden>D60 is highly sensitive to birth-time accuracy. Confirm the recorded birth time before relying on this chart.</p>
+        </div>
+        <div class="birth-table-wrap"><h3>Birth planetary placements</h3><div id="birthPlanetTable"></div></div>
+        <section class="shadbala-panel" id="shadbalaPanel">
+          <div class="shadbala-heading"><div><div class="eyebrow">SIX-FOLD PLANETARY STRENGTH</div><h3>Shadbala · Graha Bala</h3></div><span class="section-note">7 classical planets · Rupas</span></div>
+          <p class="panel-intro">Birth-chart planetary strength from six traditional categories. Select a planet row to inspect its component breakdown.</p>
+          <div id="shadbalaSummary" class="shadbala-summary"></div>
+          <div id="shadbalaTable"></div>
+          <div id="shadbalaDetails" class="shadbala-details"></div>
+          <p id="shadbalaNote" class="shadbala-note"></p>
+        </section>
+        <section class="saturn-tracker-panel" id="saturnTrackerPanel">
+          <div class="shadbala-heading"><div><div class="eyebrow">SATURN TRANSIT CYCLES</div><h3>Sade Sati & Dhaiya Tracker</h3></div><span class="section-note">Natal Moon based · Lahiri</span></div>
+          <p class="panel-intro">Tracks Saturn's sidereal sign transits relative to your birth Moon. The selected observation date in Current Rashi Chart determines the active status.</p>
+          <div id="saturnTrackerStatus" class="status">Calculate your birth chart to generate Saturn periods.</div>
+          <div id="saturnTrackerSummary" class="saturn-tracker-summary"></div>
+          <div id="saturnTrackerTimeline" class="saturn-tracker-timeline"></div>
+          <p class="shadbala-note">Sade Sati is identified while Saturn transits the 12th, 1st and 2nd signs from natal Moon. Dhaiya is identified in the 4th and 8th signs. Retrograde sign re-entries appear as separate intervals. Traditional astrological timing, not a scientific prediction.</p>
+        </section>
+      </div>
+      <div class="comparison-wrap" id="birthComparison" hidden><h3>Birth vs. current planetary transit</h3><div id="comparisonTable"></div></div>
+    </section>
+
+    <section class="current-chart-section panel" id="currentChartSection">
+      <div class="section-heading"><div><div class="eyebrow">PRESENT MOMENT · LOCATION BASED</div><h2>Current Rashi Chart</h2></div><span class="section-note">Independent from birth details</span></div>
+      <p class="panel-intro">Choose the place and moment for the current chart. Lagna is calculated from these coordinates, date and local time.</p>
+      <div class="current-form">
+        <label>Observation date & time<input type="datetime-local" id="currentDatetime"></label>
+        <label>Time zone<input type="text" id="currentTimezone" value="Asia/Kolkata"></label>
+        <label>Location name<input type="text" id="currentPlace" placeholder="City, country"></label>
+        <label>Latitude<input type="number" id="currentLatitude" step="any" min="-90" max="90" placeholder="Latitude" required></label>
+        <label>Longitude<input type="number" id="currentLongitude" step="any" min="-180" max="180" placeholder="Longitude" required></label>
+        <div class="current-actions"><button type="button" id="currentNowBtn" class="button secondary">Use current time</button><button type="button" id="currentChartBtn" class="button primary">Calculate current chart ↗</button></div>
+      </div>
+      <p class="birth-hint">Use the same location coordinates as your observation place. This location is independent of the birthplace above.</p>
+      <div id="currentChartStatus" class="status">Enter a location to calculate the current-time Ascendant and Rashi chart.</div>
+      <div id="currentChartResults" class="current-chart-results" hidden>
+        <div class="kundli-card kundli-wide"><div class="kundli-heading">NORTH INDIAN · CURRENT RASHI CHART</div><div id="currentKundliChart" class="kundli-chart"></div><div id="currentChartCaption" class="kundli-caption">Current whole-sign houses counted from current Lagna</div></div>
+        <div class="birth-table-wrap"><h3>Current planetary placements</h3><div id="currentPlanetTable"></div></div>
+      </div>
+    </section>
+
+    <section class="insights-section panel" id="lifeInsightsSection">
+      <div class="section-heading"><div><div class="eyebrow">BIRTH CHART × CURRENT TRANSITS</div><h2>Life & planetary insights</h2></div><span class="section-note">Traditional Vedic interpretation</span></div>
+      <p class="panel-intro">A practical summary of current planetary themes in relation to your birth Lagna and Moon. Calculate both your birth chart and current chart to generate the overview.</p>
+      <div id="insightsStatus" class="status">Waiting for birth chart and current chart.</div>
+      <div id="insightsGrid" class="insights-grid"></div>
+      <div class="dasha-panel" id="dashaPanel" hidden>
+        <div class="dasha-heading"><div><div class="eyebrow">PAST · PRESENT · FUTURE</div><h3>Vimshottari Dasha timeline</h3></div><span class="section-note">Birth Moon Nakshatra based</span></div>
+        <p class="dasha-intro">Explore Mahadasha, Antardasha and Pratyantardasha with date ranges and traditional themes. The active periods are selected using the observation date in Current Rashi Chart. Expand each Mahadasha to inspect its nine Antardashas and their nine Pratyantardashas.</p>
+        <div id="dashaSummary" class="dasha-summary" aria-live="polite"></div>
+        <div id="dashaCurrent" class="dasha-current"></div>
+        <div id="dashaTimeline" class="dasha-timeline"></div>
+      </div>
+      <p class="insights-disclaimer">Astrological interpretations are traditional belief-based guidance, not scientifically established forecasts or guaranteed outcomes. Dasha themes are contextual: a planet's house, lordship, dignity, aspects and divisional-chart strength can change its results. This overview does not establish guaranteed good or bad events or replace professional advice.</p>
+    </section>
+
+    <section class="life-analysis-section panel" id="lifeAnalysisSection">
+      <div class="section-heading"><div><div class="eyebrow">PERSONAL KUNDLI STUDY</div><h2>Life Analysis & Predictions</h2></div><span class="section-note">Birth chart · Varga charts · Vimshottari Dasha</span></div>
+      <p class="panel-intro">Explore traditional Jyotish factors for marriage, children, family and career. This section uses your saved birth chart automatically; no second birth-details form is needed.</p>
+      <div id="lifeAnalysisStatus" class="status">Calculate your birth chart to view the four life-analysis sections.</div>
+      <div class="life-tabs" role="tablist" aria-label="Life analysis topics">
+        <button type="button" class="life-tab active" data-life-tab="marriage" role="tab" aria-selected="true">♡ Marriage</button>
+        <button type="button" class="life-tab" data-life-tab="children" role="tab" aria-selected="false">✧ Children</button>
+        <button type="button" class="life-tab" data-life-tab="family" role="tab" aria-selected="false">⌂ Family</button>
+        <button type="button" class="life-tab" data-life-tab="career" role="tab" aria-selected="false">✦ Career</button>
+      </div>
+      <div id="lifeAnalysisContent" class="life-analysis-content" aria-live="polite"><div class="empty">Your personalized analysis will appear here after calculating the birth chart.</div></div>
+      <p class="insights-disclaimer">These are traditional, belief-based astrological interpretations, not scientifically validated predictions. They cannot guarantee marriage, children, family outcomes, employment or business success. Children-related astrology is not a medical or fertility assessment.</p>
+    </section>
+
+    <section class="transit-section panel">
+      <div class="section-heading"><div><div class="eyebrow">PLANETARY TRANSITS</div><h2>Rashi change history</h2></div><span class="section-note">Up to 366 days</span></div>
+      <p class="panel-intro">Find when a planet entered a new Rashi. Choose a date range to calculate sign ingresses.</p>
+      <div class="controls transit-controls">
+        <label>From<input type="date" id="startDate"></label>
+        <label>To<input type="date" id="endDate"></label>
+        <button id="transitBtn" class="button primary">Find Rashi changes <span>↗</span></button>
+      </div>
+      <div id="transitResults" class="transit-results"><div class="empty">✧ Choose a date range to explore planetary sign changes.</div></div>
+    </section>
+    <footer><span>✦ Rashi Planet Tracker</span><span>Swiss Ephemeris · Lahiri sidereal zodiac · Astronomy-inspired visualisation</span></footer>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
